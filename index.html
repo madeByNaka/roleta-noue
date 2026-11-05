@@ -14,7 +14,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gire e Ganhe – Nouê Cosméticos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- 05/11/2026 (pacote de velocidade, pedido do Luan): a fonte chegava depois da roleta aberta e o texto pulava, CLS 0,184 medido no iframe do Medium.
+       Agora a roleta só aparece com a Montserrat pronta. Se ela demorar mais de 800 ms, abre com a fonte reserva: nunca segura o sorteio. -->
+  <style>html.nx-fonte body{visibility:hidden}</style>
+  <script>
+    (function () {
+      var h = document.documentElement;
+      if (!document.fonts || !document.fonts.load) return;
+      h.classList.add('nx-fonte');
+      function mostra() { h.classList.remove('nx-fonte'); }
+      setTimeout(mostra, 800);
+      Promise.all([document.fonts.load('500 16px Montserrat'), document.fonts.load('800 16px Montserrat')]).then(mostra, mostra);
+    })();
+  </script>
   <style>
     /* Cores por tema. O padrão é o verde da marca; o data-tema do <html> troca (ver linha 2).
        Outubro Rosa = a cor da FITA do banner da campanha: meio-tom #D04D8E e sombra #A82A65.
