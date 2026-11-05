@@ -18,16 +18,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- 05/11/2026 (pacote de velocidade, pedido do Luan): a fonte chegava depois da roleta aberta e o texto pulava, CLS 0,184 medido no iframe do Medium.
-       Agora a roleta só aparece com a Montserrat pronta. Se ela demorar mais de 800 ms, abre com a fonte reserva: nunca segura o sorteio. -->
-  <style>html.nx-fonte body{visibility:hidden}</style>
+       Agora a roleta só aparece com a Montserrat pronta. Se ela demorar mais de 800 ms, abre e fica na fonte reserva até o fim da visita:
+       nunca segura o sorteio e a Montserrat atrasada não faz o texto pular depois. A próxima visita já acha a fonte no cache. -->
+  <style>html.nx-fonte body{visibility:hidden}html.nx-reserva *{font-family:sans-serif!important}</style>
   <script>
     (function () {
-      var h = document.documentElement;
+      var h = document.documentElement, resolvida = false;
       if (!document.fonts || !document.fonts.load) return;
       h.classList.add('nx-fonte');
-      function mostra() { h.classList.remove('nx-fonte'); }
-      setTimeout(mostra, 800);
-      Promise.all([document.fonts.load('500 16px Montserrat'), document.fonts.load('800 16px Montserrat')]).then(mostra, mostra);
+      function pronta() { resolvida = true; h.classList.remove('nx-fonte'); }
+      setTimeout(function () {
+        if (resolvida) return;
+        h.classList.add('nx-reserva');
+        h.classList.remove('nx-fonte');
+      }, 800);
+      Promise.all([document.fonts.load('500 16px Montserrat'), document.fonts.load('800 16px Montserrat')]).then(pronta, pronta);
     })();
   </script>
   <style>
