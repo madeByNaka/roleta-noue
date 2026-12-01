@@ -1283,7 +1283,7 @@ const QUIZ_ATUAL = [
 //    O sorteio é um número guardado no navegador: a mesma pessoa vê sempre a mesma versão, e subir a % só move gente do
 //    'atual' pro 'novo'. Desligar o teste: PCT_QUIZ_NOVO = 0.
 //  - ?teste=1: não grava lead; o quiz grava com versao 'teste' (pra conferir a gravação, apagar depois).
-const PCT_QUIZ_NOVO = 0;
+const PCT_QUIZ_NOVO = 0.10;  // degrau 2 ligado 01/12/2026 ~18h10 (Luan: "faz os 2 degraus")
 const VERSAO_QUIZ = (function () {
   var forca = new URLSearchParams(location.search).get('quiz');
   if (forca === 'novo' || forca === 'atual') return forca + '-link';
