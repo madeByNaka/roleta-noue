@@ -253,6 +253,42 @@
       50%      { box-shadow: 0 6px 24px rgba(173,30,65,0.55); }
     }
 
+    /* ── RESULTADO do quiz (Personal Experience fase 1, 01/12/2026): tom do Camuflage + kit indicado ── */
+    .quiz-result { text-align: center; }
+    .qr-title { font-size: 19px; font-weight: 800; color: #1A1A1A; margin: 2px 0 4px; line-height: 1.25; }
+    .qr-title b { color: var(--acento); }
+    .qr-why { font-size: 13px; color: #666; margin: 0 0 14px; line-height: 1.45; }
+    .qr-kit {
+      display: flex; gap: 12px; align-items: center; text-align: left;
+      text-decoration: none; color: inherit; background: #fff;
+      border: 1.5px solid #e0dad3; border-radius: 12px; padding: 10px; margin-bottom: 8px;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .qr-kit:hover { border-color: var(--acento); }
+    .qr-kit:active { transform: scale(0.99); }
+    .qr-kit img { width: 76px; height: 76px; object-fit: contain; flex: none; border-radius: 8px; background: #F6F3EF; }
+    .qr-kit__nome { display: block; font-size: 13.5px; font-weight: 800; color: #1A1A1A; line-height: 1.25; }
+    .qr-kit__desc { display: block; font-size: 11.5px; color: #777; margin-top: 2px; line-height: 1.35; }
+    .qr-kit__preco { display: block; margin-top: 6px; font-size: 15px; font-weight: 800; color: var(--botao); }
+    .qr-kit__preco s { font-size: 11.5px; font-weight: 500; color: #aaa; margin-right: 4px; }
+    .qr-alt { font-size: 12px; color: #777; margin: 0 0 8px; }
+    .qr-alt a { color: var(--acento); font-weight: 700; }
+    .qr-cta {
+      display: block; background: var(--botao); color: #fff; text-decoration: none;
+      border-radius: 10px; padding: 14px; margin: 6px 0 0;
+      font-weight: 800; font-size: 14px; letter-spacing: 0.5px;
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .qr-cta:hover { filter: brightness(1.06); }
+    .qr-cta:active { transform: scale(0.98); }
+    .quiz-result .quiz-thanks__label { margin: 14px 0 6px; }
+    .quiz-result .quiz-coupon {
+      background: transparent; color: var(--acento); border: 1.5px dashed var(--acento);
+      font-size: 15px; padding: 9px 14px; box-shadow: none; animation: none;
+    }
+    .quiz-result .quiz-coupon__copy { background: var(--acento); color: #fff; }
+    .quiz-result .quiz-coupon.is-copied { background: var(--acento); color: #fff; border-style: solid; }
+
     /* ── FORM ── */
     .field { margin-bottom: 14px; }
     .step[hidden] { display: none; }
@@ -1224,12 +1260,91 @@ function copiarEFechar(btn, rotulo) {
 }
 
 // ── QUIZ opcional (pós-prêmio) — perfila o lead, não trava o cupom ──
+// 01/12/2026 (Personal Experience fase 1, tabela "Roleta: resposta do quiz pra tom e kit"): fios brancos com faixa que separa
+// Light de Medium, + cor do cabelo (pula pra quem não tem brancos). ⚠️ Antes de subir: coluna cor_cabelo no roleta_quiz.
+const SEM_BRANCOS = 'Ainda não tenho';
 const QUIZ = [
-  { key: 'fios_brancos',  q: 'Quanto de fios brancos você tem?', opts: ['Pouco (até 50%)', 'Médio (qualquer %)', 'Muito (100%)', 'Ainda não tenho'] },
-  { key: 'objetivo',      q: 'Qual seu maior objetivo?',          opts: ['Camuflar os brancos', 'Tratar e fortalecer', 'Brilho e finalização', 'Tudo isso'] },
-  { key: 'cuidado_atual', q: 'Como você cuida hoje?',             opts: ['Tinta no salão', 'Tinta em casa', 'Deixo natural', 'Já uso tonalizante'] }
+  { key: 'fios_brancos',  q: 'Quanto de fios brancos você tem?',   opts: [SEM_BRANCOS, 'Até a metade', 'Mais da metade', 'Todo branco'] },
+  { key: 'cor_cabelo',    q: 'Qual a cor natural do seu cabelo?',  opts: ['Loiro ou castanho-claro', 'Castanho', 'Preto', 'Ruivo', 'Assumi meus brancos'],
+    pula: function (a) { return a.fios_brancos === SEM_BRANCOS; } },
+  { key: 'objetivo',      q: 'Qual seu maior objetivo?',            opts: ['Camuflar os brancos', 'Tratar e fortalecer', 'Brilho e finalização', 'Tudo isso'] },
+  { key: 'cuidado_atual', q: 'Como você cuida hoje?',               opts: ['Tinta no salão', 'Tinta em casa', 'Deixo natural', 'Já uso tonalizante'] }
 ];
 const quizAnswers = {};
+
+// Kits da loja (handle, preço e foto lidos do /products/<handle>.js em 01/12/2026)
+const LOJA = 'https://nouecosmeticos.com.br/products/';
+const CDN = 'https://cdn.shopify.com/s/files/1/0579/3546/2464/files/';
+const TONS = { light: 'Light', medium: 'Medium', perola: 'Pérola', copper: 'Copper', silver: 'Silver', gray: 'Gray' };
+const KITS = {
+  'man-light':  { h: 'kit-manutencao-pre-e-pos-light',  p: 239,   de: 266.89, img: 'kit-manutencao-pre-e-pos-light.png?v=1790867425' },
+  'man-medium': { h: 'kit-manutencao-pre-e-pos-medium', p: 239,   de: 266.89, img: 'kit-manutencao-pre-e-pos-medium.png?v=1790867453' },
+  'man-perola': { h: 'kit-manutencao-pre-e-pos-perola', p: 239,   de: 266.89, img: 'kit-manutencao-pre-e-pos-perola.png?v=1790867481' },
+  'tra-light':  { h: 'kit-tratamento-pre-e-pos-light',  p: 289.9, de: 395.89, img: 'kit-tratamento-pre-e-pos-light.png?v=1791206385' },
+  'tra-medium': { h: 'kit-tratamento-pre-e-pos-medium', p: 289.9, de: 395.89, img: 'kit-tratamento-pre-e-pos-medium.png?v=1791206399' },
+  'tra-perola': { h: 'kit-tratamento-pre-e-pos-perola', p: 289.9, de: 395.89, img: 'kit-tratamento-pre-e-pos-perola.png?v=1791206412' },
+  'tra-copper': { h: 'kit-tratamento-pre-e-pos-copper', p: 289.9, de: 395.89, img: 'kit-tratamento-pre-e-pos-copper.png?v=1791206465' },
+  'tra-silver': { h: 'kit-tratamento-pre-e-pos-silver', p: 289.9, de: 395.89, img: 'kit-tratamento-pre-e-pos-silver.png?v=1791206447' },
+  'tra-gray':   { h: 'kit-tratamento-pre-e-pos-gray',   p: 289.9, de: 395.89, img: 'kit-tratamento-pre-e-pos-gray.png?v=1791206429' },
+  'cli-light':  { h: 'camuflage-duradoura-light',   p: 277.7, de: 510.9, img: 'KIT_3CMS_1SHMP_LIGHT_0ad75e54-e39e-42ad-a7dc-b50c088db54e.png?v=1778778390' },
+  'cli-medium': { h: 'camuflage-duradoura-medium',  p: 277.7, de: 510.9, img: 'KIT_3CMS_1SHMP_MEDIUM_35d50c1a-f77d-4e02-8394-e941928b52c8.png?v=1778706930' },
+  'cli-perola': { h: 'camuflage-duradoura-light-1', p: 277.7, de: 510.9, img: 'KIT_3CMS_1SHMP_PEARL.png?v=1777560705' },
+  'nut':        { h: 'combo-nutricao-diaria-shampoo-mascara-pequena', p: 179, de: 218, img: 'Kit_Nutricao_Diaria.png?v=1778781541',
+                  nome: 'Kit Nutrição Diária', desc: 'Shampoo + Máscara pequena' },
+  'fin':        { h: 'kit-finalizacao-regener', p: 159.8, de: 0, img: 'Kit_Finalizacao_Regener.png?v=1779210406',
+                  nome: 'Kit Finalização Regenér', desc: 'Brilho e acabamento depois da aplicação' },
+  'cam-light':  { h: 'tonalizante-camuflage-light-140ml',  p: 147, de: 294, img: 'Light_84a73e18-8a41-47d5-a818-8adfa50c1c8b.png?v=1778778370' },
+  'cam-medium': { h: 'tonalizante-camuflage-medium-140ml', p: 147, de: 0,   img: 'Medium_1893a149-6f1c-4632-8ed9-40ac3156948d.png?v=1778706880' },
+  'cam-perola': { h: 'tonalizante-camuflage-perola-140ml', p: 147, de: 294, img: 'Pearl_eb777e87-afa3-4816-954c-b3a5fec3a3be.png?v=1779108164' },
+  'cam-copper': { h: 'tonalizante-camuflage-copper-140ml', p: 147, de: 0,   img: 'Copper.png?v=1781549652' },
+  'cam-silver': { h: 'tonalizante-camuflage-silver-140ml', p: 147, de: 0,   img: 'Silver.png?v=1781549650' },
+  'cam-gray':   { h: 'tonalizante-camuflage-gray-140ml',   p: 147, de: 0,   img: 'Gray.png?v=1781549650' }
+};
+const POR_QUE_TOM = {
+  light: 'Pra quem tem mais da metade dos fios brancos.',
+  medium: 'Pra quem tem até a metade dos fios brancos.',
+  perola: 'Pra quem tem o cabelo todo branco.',
+  copper: 'O tom feito pra cabelo ruivo.',
+  silver: 'Pra quem assumiu os brancos e quer eles luminosos.'
+};
+
+// Regra da tabela (de cima pra baixo, fica a primeira que bater). Manutenção e Cliente só existem em Light, Medium e Pérola.
+function recomendar(a) {
+  if (a.fios_brancos === SEM_BRANCOS) return { tom: null, kits: ['nut'] };
+  var tom = a.cor_cabelo === 'Assumi meus brancos' ? 'silver'
+          : a.fios_brancos === 'Todo branco' ? 'perola'
+          : a.cor_cabelo === 'Ruivo' ? 'copper'
+          : a.fios_brancos === 'Mais da metade' ? 'light' : 'medium';
+  var basico = tom === 'light' || tom === 'medium' || tom === 'perola';
+  if (a.objetivo === 'Brilho e finalização') return { tom: tom, kits: ['cam-' + tom, 'fin'] };
+  if (a.objetivo === 'Camuflar os brancos' && basico) {
+    return { tom: tom, kits: [(a.cuidado_atual === 'Já uso tonalizante' ? 'cli-' : 'man-') + tom] };
+  }
+  return { tom: tom, kits: ['tra-' + tom] };
+}
+
+function nomeKit(id) {
+  var k = KITS[id], t = TONS[id.split('-')[1]];
+  if (k.nome) return { nome: k.nome, desc: k.desc };
+  if (id.indexOf('man-') === 0) return { nome: 'Kit Manutenção ' + t, desc: 'Camuflage ' + t + ' + Shampoo Pré e Pós' };
+  if (id.indexOf('tra-') === 0) return { nome: 'Kit Tratamento ' + t, desc: 'Camuflage ' + t + ' + Shampoo Pré, Máscara e Pós' };
+  if (id.indexOf('cli-') === 0) return { nome: 'Kit Cliente ' + t, desc: '3 Camuflage ' + t + ' + Shampoo' };
+  return { nome: 'Camuflage ' + t, desc: 'Tonalizante 140 ml' };
+}
+
+function reais(v) { return 'R$ ' + v.toFixed(2).replace('.', ','); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+function linkKit(id) { return LOJA + KITS[id].h + '?utm_source=roleta&utm_medium=quiz&utm_content=' + id; }
+
+function cardKit(id) {
+  var k = KITS[id], n = nomeKit(id);
+  return '<a class="qr-kit" href="' + linkKit(id) + '" target="_top" rel="noopener">' +
+    '<img src="' + CDN + k.img + '&width=200" alt="" width="76" height="76" loading="lazy">' +
+    '<span><span class="qr-kit__nome">' + n.nome + '</span>' +
+    '<span class="qr-kit__desc">' + n.desc + '</span>' +
+    '<span class="qr-kit__preco">' + (k.de > k.p ? '<s>' + reais(k.de) + '</s>' : '') + reais(k.p) + '</span></span>' +
+    '</a>';
+}
 
 function startQuiz() {
   var ov = document.getElementById('quizOverlay');
@@ -1246,9 +1361,11 @@ function closeQuiz() {
 
 function renderQuestion(i) {
   var box = document.getElementById('quizBox');
-  if (i >= QUIZ.length) { saveQuiz(); renderThanks(); return; }
+  while (i < QUIZ.length && QUIZ[i].pula && QUIZ[i].pula(quizAnswers)) { delete quizAnswers[QUIZ[i].key]; i++; }
+  if (i >= QUIZ.length) { saveQuiz(); renderResultado(); return; }
   var item = QUIZ[i];
-  var html = '<div class="quiz-progress">Pergunta ' + (i + 1) + ' de ' + QUIZ.length + '</div>' +
+  var ativas = QUIZ.filter(function (p) { return !(p.pula && p.pula(quizAnswers)); });
+  var html = '<div class="quiz-progress">Pergunta ' + (ativas.indexOf(item) + 1) + ' de ' + ativas.length + '</div>' +
              '<p class="quiz-q">' + item.q + '</p>';
   item.opts.forEach(function (opt) {
     html += '<button type="button" class="quiz-opt">' + opt + '</button>';
@@ -1268,6 +1385,49 @@ function saveQuiz() {
   try {
     sb.from('roleta_quiz').insert(Object.assign({ email: wonEmail, telefone: wonPhone }, quizAnswers))
       .then(function (r) { if (r.error) console.warn('quiz save:', r.error.message); });
+  } catch (e) {}
+}
+
+function renderResultado() {
+  var r = recomendar(quizAnswers);
+  var primeiro = esc((wonName || '').trim().split(/\s+/)[0] || '');
+  if (primeiro) primeiro = primeiro.charAt(0).toUpperCase() + primeiro.slice(1).toLowerCase();
+  var titulo = r.tom
+    ? (primeiro ? primeiro + ', seu' : 'Seu') + ' tom é <b>' + TONS[r.tom] + '</b>'
+    : (primeiro ? primeiro + ', seu' : 'Seu') + ' cabelo pede <b>nutrição</b>';
+  var porque = r.tom ? POR_QUE_TOM[r.tom] : 'Seus fios ainda não pediram camuflagem. O cuidado agora é nutrir.';
+  var html = '<div class="quiz-result">' +
+    '<div class="quiz-progress">Seu resultado</div>' +
+    '<h3 class="qr-title">' + titulo + '</h3>' +
+    '<p class="qr-why">' + porque + '</p>' +
+    r.kits.map(cardKit).join('');
+  if (r.tom === 'silver') {
+    html += '<p class="qr-alt">Prefere o cinza? <a href="' + linkKit(r.kits[0].replace('silver', 'gray')) + '" target="_top" rel="noopener">Ver no tom Gray</a></p>';
+  }
+  html += '<a class="qr-cta" id="qrCta" href="' + linkKit(r.kits[0]) + '" target="_top" rel="noopener">' +
+      (r.kits[0].indexOf('cam-') === 0 ? 'Ver meu Camuflage' : 'Ver meu kit') + '</a>' +
+    '<p class="quiz-thanks__label">Seu cupom de desconto</p>' +
+    '<button type="button" class="quiz-coupon" id="quizCouponBtn">' +
+      '<span class="quiz-coupon__code">' + COUPON + '</span>' +
+      '<span class="quiz-coupon__copy">Copiar</span>' +
+    '</button>' +
+    '</div>';
+  var box = document.getElementById('quizBox');
+  box.innerHTML = html;
+  box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+
+  // Leva o cupom junto: clicou no kit, o cupom já vai copiado
+  box.querySelectorAll('a.qr-kit, a.qr-cta').forEach(function (a) {
+    a.addEventListener('click', function () { try { copiarCupom(); } catch (e) {} });
+  });
+  var btn = document.getElementById('quizCouponBtn');
+  btn.addEventListener('click', function () {
+    copiarEFechar(btn, btn.querySelector('.quiz-coupon__copy'));
+  });
+
+  // Perfil pra loja (fase 2: o tema guarda em noue_perfil e personaliza o site)
+  try {
+    window.parent.postMessage({ action: 'perfilQuiz', perfil: Object.assign({ tom: r.tom, kit: KITS[r.kits[0]].h }, quizAnswers) }, '*');
   } catch (e) {}
 }
 
