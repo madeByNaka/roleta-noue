@@ -13,6 +13,7 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noai, noimageai" />
   <title>Gire e Ganhe – Nouê Cosméticos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,7 +41,7 @@
        Outubro Rosa = a cor da FITA do banner da campanha: meio-tom #D04D8E e sombra #A82A65.
        --botao fica verde em todo tema (o CTA é sempre o verde da marca). As fatias 10% e BRINDE são a --fatia-clara. */
     :root { --acento: #00A341; --acento-escuro: #007d2f; --anel: #E5DDD4; --fatia-escura: #1A1A1A; --fatia-escura-2: #2C2C2C; --pino: #CC0000;
-            --botao: #00A341; --fatia-clara: #00A341; --fatia-clara-texto: #FFFFFF; }
+            --botao: #00A341; --fatia-clara: #00A341; --fatia-clara-texto: #FFFFFF; --nx-0zg541tr: 0; /* nx-0zg541tr */ }
     html[data-tema="outubro-rosa"] { --acento: #D04D8E; --acento-escuro: #A82A65; --anel: #F7D4E6; --fatia-escura: #A82A65; --fatia-escura-2: #B13470; --pino: #5E1730;
             --fatia-clara: #FCEAF2; --fatia-clara-texto: #A82A65; }
     /* Black Antecipada = o laranja dos banners da campanha (#F7822F a #E73C19) sobre grafite. Branco no #E73C19 dá 4,1:1
@@ -1261,15 +1262,41 @@ function copiarEFechar(btn, rotulo) {
 
 // ── QUIZ opcional (pós-prêmio) — perfila o lead, não trava o cupom ──
 // 01/12/2026 (Personal Experience fase 1, tabela "Roleta: resposta do quiz pra tom e kit"): fios brancos com faixa que separa
-// Light de Medium, + cor do cabelo (pula pra quem não tem brancos). ⚠️ Antes de subir: coluna cor_cabelo no roleta_quiz.
+// Light de Medium, + cor do cabelo (pula pra quem não tem brancos). Colunas cor_cabelo e versao criadas no roleta_quiz em 01/12/2026 ~18h.
 const SEM_BRANCOS = 'Ainda não tenho';
-const QUIZ = [
+const QUIZ_NOVO = [
   { key: 'fios_brancos',  q: 'Quanto de fios brancos você tem?',   opts: [SEM_BRANCOS, 'Até a metade', 'Mais da metade', 'Todo branco'] },
   { key: 'cor_cabelo',    q: 'Qual a cor natural do seu cabelo?',  opts: ['Loiro ou castanho-claro', 'Castanho', 'Preto', 'Ruivo', 'Assumi meus brancos'],
     pula: function (a) { return a.fios_brancos === SEM_BRANCOS; } },
   { key: 'objetivo',      q: 'Qual seu maior objetivo?',            opts: ['Camuflar os brancos', 'Tratar e fortalecer', 'Brilho e finalização', 'Tudo isso'] },
   { key: 'cuidado_atual', q: 'Como você cuida hoje?',               opts: ['Tinta no salão', 'Tinta em casa', 'Deixo natural', 'Já uso tonalizante'] }
 ];
+const QUIZ_ATUAL = [
+  { key: 'fios_brancos',  q: 'Quanto de fios brancos você tem?', opts: ['Pouco (até 50%)', 'Médio (qualquer %)', 'Muito (100%)', 'Ainda não tenho'] },
+  { key: 'objetivo',      q: 'Qual seu maior objetivo?',          opts: ['Camuflar os brancos', 'Tratar e fortalecer', 'Brilho e finalização', 'Tudo isso'] },
+  { key: 'cuidado_atual', q: 'Como você cuida hoje?',             opts: ['Tinta no salão', 'Tinta em casa', 'Deixo natural', 'Já uso tonalizante'] }
+];
+
+// Teste do quiz novo em 2 degraus (01/12/2026, Luan: "faz os 2 degraus"). Coluna roleta_quiz.versao:
+//  - degrau 1: ?quiz=novo na URL da roleta força o novo pra quem tem o link ('novo-link'); ?quiz=atual força o de antes.
+//  - degrau 2: sem parâmetro, PCT_QUIZ_NOVO dos navegadores caem no novo ('novo'), o resto fica no de antes ('atual').
+//    O sorteio é um número guardado no navegador: a mesma pessoa vê sempre a mesma versão, e subir a % só move gente do
+//    'atual' pro 'novo'. Desligar o teste: PCT_QUIZ_NOVO = 0.
+//  - ?teste=1: não grava lead; o quiz grava com versao 'teste' (pra conferir a gravação, apagar depois).
+const PCT_QUIZ_NOVO = 0;
+const VERSAO_QUIZ = (function () {
+  var forca = new URLSearchParams(location.search).get('quiz');
+  if (forca === 'novo' || forca === 'atual') return forca + '-link';
+  var u = NaN;
+  try { u = parseFloat(localStorage.getItem('roleta_quiz_sorteio')); } catch (e) {}
+  if (!(u >= 0 && u < 1)) {
+    u = Math.random();
+    try { localStorage.setItem('roleta_quiz_sorteio', String(u)); } catch (e) {}
+  }
+  return u < PCT_QUIZ_NOVO ? 'novo' : 'atual';
+})();
+const QUIZ_E_NOVO = VERSAO_QUIZ.indexOf('novo') === 0;
+const QUIZ = QUIZ_E_NOVO ? QUIZ_NOVO : QUIZ_ATUAL;
 const quizAnswers = {};
 
 // Kits da loja (handle, preço e foto lidos do /products/<handle>.js em 01/12/2026)
@@ -1293,9 +1320,9 @@ const KITS = {
                   nome: 'Kit Nutrição Diária', desc: 'Shampoo + Máscara pequena' },
   'fin':        { h: 'kit-finalizacao-regener', p: 159.8, de: 0, img: 'Kit_Finalizacao_Regener.png?v=1779210406',
                   nome: 'Kit Finalização Regenér', desc: 'Brilho e acabamento depois da aplicação' },
-  'cam-light':  { h: 'tonalizante-camuflage-light-140ml',  p: 147, de: 294, img: 'Light_84a73e18-8a41-47d5-a818-8adfa50c1c8b.png?v=1778778370' },
+  'cam-light':  { h: 'tonalizante-camuflage-light-140ml',  p: 147, de: 0,   img: 'Light_84a73e18-8a41-47d5-a818-8adfa50c1c8b.png?v=1778778370' },
   'cam-medium': { h: 'tonalizante-camuflage-medium-140ml', p: 147, de: 0,   img: 'Medium_1893a149-6f1c-4632-8ed9-40ac3156948d.png?v=1778706880' },
-  'cam-perola': { h: 'tonalizante-camuflage-perola-140ml', p: 147, de: 294, img: 'Pearl_eb777e87-afa3-4816-954c-b3a5fec3a3be.png?v=1779108164' },
+  'cam-perola': { h: 'tonalizante-camuflage-perola-140ml', p: 147, de: 0,   img: 'Pearl_eb777e87-afa3-4816-954c-b3a5fec3a3be.png?v=1779108164' },
   'cam-copper': { h: 'tonalizante-camuflage-copper-140ml', p: 147, de: 0,   img: 'Copper.png?v=1781549652' },
   'cam-silver': { h: 'tonalizante-camuflage-silver-140ml', p: 147, de: 0,   img: 'Silver.png?v=1781549650' },
   'cam-gray':   { h: 'tonalizante-camuflage-gray-140ml',   p: 147, de: 0,   img: 'Gray.png?v=1781549650' }
@@ -1362,7 +1389,7 @@ function closeQuiz() {
 function renderQuestion(i) {
   var box = document.getElementById('quizBox');
   while (i < QUIZ.length && QUIZ[i].pula && QUIZ[i].pula(quizAnswers)) { delete quizAnswers[QUIZ[i].key]; i++; }
-  if (i >= QUIZ.length) { saveQuiz(); renderResultado(); return; }
+  if (i >= QUIZ.length) { saveQuiz(); if (QUIZ_E_NOVO) renderResultado(); else renderThanks(); return; }
   var item = QUIZ[i];
   var ativas = QUIZ.filter(function (p) { return !(p.pula && p.pula(quizAnswers)); });
   var html = '<div class="quiz-progress">Pergunta ' + (ativas.indexOf(item) + 1) + ' de ' + ativas.length + '</div>' +
@@ -1381,9 +1408,8 @@ function renderQuestion(i) {
 }
 
 function saveQuiz() {
-  if (TESTE) return;
   try {
-    sb.from('roleta_quiz').insert(Object.assign({ email: wonEmail, telefone: wonPhone }, quizAnswers))
+    sb.from('roleta_quiz').insert(Object.assign({ email: wonEmail, telefone: wonPhone, versao: TESTE ? 'teste' : VERSAO_QUIZ }, quizAnswers))
       .then(function (r) { if (r.error) console.warn('quiz save:', r.error.message); });
   } catch (e) {}
 }
@@ -1396,7 +1422,7 @@ function renderResultado() {
     ? (primeiro ? primeiro + ', seu' : 'Seu') + ' tom é <b>' + TONS[r.tom] + '</b>'
     : (primeiro ? primeiro + ', seu' : 'Seu') + ' cabelo pede <b>nutrição</b>';
   var porque = r.tom ? POR_QUE_TOM[r.tom] : 'Seus fios ainda não pediram camuflagem. O cuidado agora é nutrir.';
-  var html = '<div class="quiz-result">' +
+  var html = '<div class="quiz-result" data-nx="nx-0zg541tr">' +
     '<div class="quiz-progress">Seu resultado</div>' +
     '<h3 class="qr-title">' + titulo + '</h3>' +
     '<p class="qr-why">' + porque + '</p>' +
